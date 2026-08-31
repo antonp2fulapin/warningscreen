@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nederlandse Bank Veiligheidsscan</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      overflow: hidden;
+      color: #fff;
+      background: #111827;
+    }
+
+    /* ---------- shared stage wrapper ---------- */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: none;          /* default hidden; shown via .active */
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 28px;
+      text-align: center;
+    }
+    .stage.active { display: flex; }
+
+    /* ============ STAGE 1 — PROFESSIONAL INTRO ============ */
+    #stage-intro { background: linear-gradient(165deg, #1f2937, #111827); }
+    .brand-mark {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+    #stage-intro h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f9fafb;
+      margin-bottom: 6px;
+    }
+    #stage-intro .org {
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 28px;
+    }
+    .intro-panel {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 6px 0;
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .intro-panel .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      font-size: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .intro-panel .row:last-child { border-bottom: none; }
+    .intro-panel .row .lbl { color: #9ca3af; }
+    .intro-panel .row .val { color: #f9fafb; font-weight: 600; }
+    .intro-panel .ok { color: #34d399; font-weight: 700; }
+    .scan-btn {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(#dc2626, #b91c1c);
+      border: none;
+      border-radius: 12px;
+      padding: 16px 44px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4), 0 0 24px rgba(220,38,38,0.25);
+      transition: transform 0.15s, filter 0.15s;
+      font-family: inherit;
+    }
+    .scan-btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+    .scan-btn:active { transform: translateY(0); }
+    #stage-intro .disclaimer {
+      margin-top: 22px;
+      font-size: 12px;
+      color: #6b7280;
+      max-width: 400px;
+      line-height: 1.5;
+    }
+
+    /* ============ STAGE 2 — PROFESSIONAL LOADING ============ */
+    #stage-loading { background: linear-gradient(165deg, #1f2937, #111827); }
+    #stage-loading h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #f9fafb;
+      margin-bottom: 6px;
+    }
+    .scan-sub { font-size: 14px; color: #9ca3af; margin-bottom: 28px; }
+
+    .progress-track {
+      width: 360px;
+      max-width: 82vw;
+      height: 10px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b91c1c, #ef4444);
+      transition: width 0.3s ease;
+    }
+    .checks {
+      width: 360px;
+      max-width: 82vw;
+      text-align: left;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      color: #9ca3af;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      opacity: 0.35;
+      transition: opacity 0.2s;
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-row.active { opacity: 1; color: #f9fafb; }
+    .check-row .state { width: 20px; text-align: center; color: #34d399; }
+
+    /* ============ STAGE 3 — SHOCKING WARNING ============ */
+    #stage-warning { background: #7a0000; }
+    .breathe {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      animation: breathe 1.1s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%,100% { box-shadow: inset 0 0 220px rgba(255,0,0,0.55); }
+      50%     { box-shadow: inset 0 0 380px rgba(255,40,40,0.95); }
+    }
+    .wcard {
+      position: relative;
+      max-width: 640px;
+      width: 92%;
+      text-align: center;
+      background: #b30000;
+      border: 3px solid #ff5c5c;
+      border-radius: 16px;
+      padding: 36px 32px 30px;
+      box-shadow: 0 0 70px rgba(255,0,0,0.9), 0 20px 50px rgba(0,0,0,0.5);
+      animation: shake 0.4s infinite;
+    }
+    @keyframes shake {
+      0%,100% { transform: translate(0,0); }
+      30% { transform: translate(-4px, 2px); }
+      70% { transform: translate(4px,-2px); }
+    }
+    .icon { font-size: 84px; line-height: 1; margin-bottom: 8px; animation: fastPulse 0.5s steps(1) infinite; }
+    @keyframes fastPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.1; } }
+    .title {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffeaea;
+      text-shadow: 0 0 10px #ff0000, 0 0 34px #ff0000;
+      margin-bottom: 10px;
+      animation: fastPulse 0.7s steps(1) infinite;
+    }
+    .subtitle {
+      display: inline-block;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: #ff1a1a;
+      color: #fff;
+      padding: 7px 22px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .msg { font-size: 18px; line-height: 1.6; color: #ffeaea; margin-bottom: 16px; }
+    .msg strong { color: #ffc7c7; }
+    .bigline {
+      font-size: 25px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #ff5c5c;
+      text-shadow: 0 0 12px #ff0000, 0 0 40px #ff0000;
+      margin-bottom: 18px;
+      animation: fastPulse 0.9s steps(1) infinite;
+    }
+    .phone {
+      display: inline-block;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      background: linear-gradient(#ef4444, #b91c1c);
+      border: 3px solid #ff8a8a;
+      border-radius: 16px;
+      padding: 15px 36px;
+      text-decoration: none !important;
+      box-shadow: 0 0 0 5px rgba(255,80,80,0.4), 0 0 45px rgba(255,0,0,0.9);
+      animation: phoneZoom 0.6s ease-in-out infinite;
+    }
+    @keyframes phoneZoom {
+      0%,100% { transform: scale(1); }
+      50%     { transform: scale(1.06); }
+    }
+    .phone:hover { filter: brightness(1.08); }
+    .phone:active { transform: scale(0.97); }
+    .callnow { margin-top: 16px; font-size: 15px; font-weight: 700; color: #fff; }
+    footer {
+      margin-top: 22px;
+      font-size: 13px;
+      color: #ffc9c9;
+      opacity: 0.92;
+    }
+
+    @media (max-width: 520px) {
+      .title { font-size: 32px; }
+      .phone { font-size: 32px; padding: 14px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STAGE 1: PROFESSIONAL INTRO / CHECK FOR VIRUS -->
+  <div class="stage active" id="stage-intro">
+    <div class="brand-mark">🏦</div>
+    <h1>Veiligheidsscan</h1>
+    <div class="org">Nederlandse Bank Veiligheidsdienst</div>
+    <div class="intro-panel">
+      <div class="row"><span class="lbl">Scanstatus</span><span class="val ok">● Actief</span></div>
+      <div class="row"><span class="lbl">Laatste controle</span><span class="val">24 minuten geleden</span></div>
+      <div class="row"><span class="lbl">Beschermde rekeningen</span><span class="val">1 actief</span></div>
+    </div>
+    <button class="scan-btn" id="btn-start">🔍 Controleer nu op virussen</button>
+    <p class="disclaimer">Door te klikken voert u een beveiligingsscan uit op dit apparaat. Resultaat wordt direct getoond.</p>
+  </div>
+
+  <!-- STAGE 2: PROFESSIONAL LOADING / SCAN -->
+  <div class="stage" id="stage-loading">
+    <h2>Er wordt een beveiligingsscan uitgevoerd…</h2>
+    <p class="scan-sub">Dit duurt slechts enkele ogenblikken</p>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="checks">
+      <div class="check-row" id="chk-0"><span class="state"></span><span>Systeembestanden controleren</span></div>
+      <div class="check-row" id="chk-1"><span class="state"></span><span>Geheugen en processen analyseren</span></div>
+      <div class="check-row" id="chk-2"><span class="state"></span><span>Netwerkverkeer controleren op bankgerelateerde toegang</span></div>
+      <div class="check-row" id="chk-3"><span class="state"></span><span>Bedreigingen detecteren en neutraliseren</span></div>
+    </div>
+  </div>
+
+  <!-- STAGE 3: SHOCKING WARNING -->
+  <div class="stage" id="stage-warning">
+    <div class="breathe"></div>
+    <div class="wcard" role="alert">
+      <div class="icon">🚨</div>
+      <div class="title">Waarschuwing!</div>
+      <div class="subtitle">Banking trojan gedetecteerd</div>
+      <p class="msg">
+        Er is een <strong>banking trojan</strong> aangetroffen op dit apparaat.
+        Uw bankgegevens kunnen <strong>op dit moment</strong> worden gestolen.
+      </p>
+      <div class="bigline">Bel onmiddellijk nu!</div>
+      <a class="phone" href="tel:+319007776655">☎ 0900 77 66 55</a>
+      <p class="callnow">Onze specialisten wachten op uw oproep.</p>
+      <footer>Nederlandse Bank Veiligheidsdienst · 24/7 bereikbaar</footer>
+    </div>
+  </div>
+
+  <script>
+    // ---------- robust stage switching ----------
+    function showStage(id) {
+      var stages = document.querySelectorAll('.stage');
+      for (var i = 0; i < stages.length; i++) {
+        stages[i].classList.remove('active');
+      }
+      document.getElementById(id).classList.add('active');
+    }
+
+    var intro = document.getElementById('stage-intro');
+    var loading = document.getElementById('stage-loading');
+    var warning = document.getElementById('stage-warning');
+    var fill = document.getElementById('progress-fill');
+    var checkRows = [
+      document.getElementById('chk-0'),
+      document.getElementById('chk-1'),
+      document.getElementById('chk-2'),
+      document.getElementById('chk-3')
+    ];
+
+    var audio = new Audio('STREAMING-fire-alarm-siren-clean-crisp-bosnow-1-00-04.mp3');
+    audio.loop = true;
+    audio.volume = 0.9;
+
+    // progress through the scan checklist
+    function runScan() {
+      var idx = 0;
+      function tick() {
+        // mark the current row as found (danger) instead of clean
+        if (idx < checkRows.length) {
+          checkRows[idx].classList.add('active');
+          checkRows[idx].querySelector('.state').textContent = '●';
+        }
+        var pct = ((idx + 1) / checkRows.length) * 100;
+        fill.style.width = pct + '%';
+        idx++;
+        if (idx < checkRows.length) {
+          setTimeout(tick, 750);
+        } else {
+          // last row = the trojan detection
+          setTimeout(function () {
+            checkRows[checkRows.length - 1].querySelector('.state').textContent = '!';
+            startWarning();
+          }, 500);
+        }
+      }
+      setTimeout(tick, 500);
+    }
+
+    function startWarning() {
+      showStage('stage-warning');
+      try {
+        audio.currentTime = 0;
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {
+          warning.addEventListener('pointerdown', retryOnce);
+        });
+      } catch (e) {
+        warning.addEventListener('pointerdown', retryOnce);
+      }
+    }
+    function retryOnce() {
+      audio.play().catch(function () {});
+      warning.removeEventListener('pointerdown', retryOnce);
+    }
+
+    document.getElementById('btn-start').addEventListener('click', function () {
+      showStage('stage-loading');
+      runScan();
+    });
+  </script>
+</body>
+</html>
