@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beveiligingsmelding</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #fff;
+      background: #7f1d1d;
+    }
+
+    /* Deep, steady red — no fast strobe, a calm but clearly alarming glow */
+    .glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 90, 90, 0.25), transparent 60%),
+        radial-gradient(circle at 50% 110%, #5b0c0c, #7f1d1d 70%);
+      animation: breathe 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.82; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 620px;
+      background: #fff;
+      color: #1a1a2e;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.45),
+        0 0 0 2px #b91c1c,
+        0 0 60px rgba(255, 40, 40, 0.6);
+      border-top: 6px solid #b91c1c;
+      /* slow, dignified nudge — not a hard shake */
+      animation: gentleNudge 5s ease-in-out infinite;
+    }
+    @keyframes gentleNudge {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 28px;
+      background: linear-gradient(90deg, #991b1b, #b91c1c);
+      color: #fff;
+    }
+    .header .badge {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: rgba(255,255,255,0.16);
+      border: 2px solid rgba(255,255,255,0.55);
+      border-radius: 50%;
+      animation: badgeGlow 4s ease-in-out infinite;
+    }
+    @keyframes badgeGlow {
+      0%,100% { box-shadow: 0 0 0 4px rgba(255,214,0,0.25); }
+      50%     { box-shadow: 0 0 0 10px rgba(255,214,0,0.0); }
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .header p { font-size: 13px; opacity: 0.92; margin-top: 2px; }
+
+    .body { padding: 26px 30px 20px; }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .status .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #dc2626;
+      animation: softPulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes softPulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%     { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .intro {
+      font-size: 16px;
+      line-height: 1.75;
+      color: #374151;
+      margin-bottom: 20px;
+    }
+    .intro strong { color: #b91c1c; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .info-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .info-item .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .info-item .value { font-size: 15px; font-weight: 600; color: #1e293b; }
+
+    .support {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 14px 0 16px;
+    }
+    .support .key { font-size: 13px; color: #475569; }
+    .support .value { font-size: 18px; font-weight: 700; color: #111827; }
+    .call-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      text-decoration: none;
+      padding: 13px 22px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(220,38,38,0.3);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .call-btn:hover { background: #b91c1c; transform: translateY(-1px); }
+    .call-btn:focus { outline: 3px solid rgba(220,38,38,0.4); outline-offset: 2px; }
+
+    .ref {
+      padding: 10px 14px;
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #713f12;
+      line-height: 1.5;
+    }
+    .ref code {
+      background: #fff;
+      border: 1px solid #fde68a;
+      border-radius: 5px;
+      padding: 1px 7px;
+    }
+
+    footer {
+      border-top: 1px solid #e2e8f0;
+      margin-top: 16px;
+      padding: 15px 30px;
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    footer .brand { color: #64748b; font-weight: 600; }
+
+    /* No visible audio controls — per requirement the sound cannot be paused */
+    @media (max-width: 520px) {
+      .info-grid { grid-template-columns: 1fr; }
+      .support { flex-direction: column; align-items: stretch; text-align: center; }
+      .call-btn { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+
+  <div class="card" role="alert">
+    <div class="header">
+      <div class="badge">⚠</div>
+      <h1>Beveiligingsmelding<br><span style="font-weight:400;font-size:14px;opacity:0.92;">Ernstige veiligheidswaarschuwing</span></h1>
+    </div>
+
+    <div class="body">
+      <div class="status">
+        <span class="dot"></span>
+        Er is verdachte software-activiteit gesignaleerd op het apparaat waarmee u onlangs hebt ingelogd.
+      </div>
+
+      <p class="intro">
+        Uit veiligheidsoverwegingen zijn kenmerken van een <strong>banking trojan</strong>
+        gedetecteerd. Wij raden u aan <strong>onmiddellijk</strong> contact op te nemen
+        met onze veiligheidslijn om risico op financieel verlies te beperken.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">Waarschuwingstype</div>
+          <div class="value">Banking trojan gedetecteerd</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Gevraagde actie</div>
+          <div class="value">Bel de veiligheidslijn</div>
+        </div>
+      </div>
+
+      <div class="support">
+        <div>
+          <div class="key">Veiligheidslijn (24/7)</div>
+          <div class="value">☎ 0900 77 66 55</div>
+        </div>
+        <a class="call-btn" href="tel:+319007776655">Bel onmiddellijk</a>
+      </div>
+
+      <div class="ref">
+        Melding referentie VM-<code>2048-7733</code>. Een medewerker vraagt dit
+        nummer ter verificatie van de beveiligde lijn.
+      </div>
+    </div>
+
+    <footer>
+      <span class="brand">Nederlandse Bank Veiligheidsdienst</span> · Beveiligingscentrum ·
+      24 uur per dag bereikbaar
+    </footer>
+  </div>
+
+  <script>
+    // ---- A clear, high-quality "attention" warning tone (no file needed) ----
+    // A gentle but definite two-tone chime repeated slowly — far more pleasant
+    // than a harsh siren, yet unmistakably a security alert.
+    (function () {
+      let ctx = null;
+      let timer = null;
+      let started = false;
+
+      function playChime() {
+        if (!ctx) {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        ctx.resume();
+        const now = ctx.currentTime;
+
+        const master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+
+        // Three soft notes form a "warning bell" pattern: E5 – A5 – A5(held).
+        const notes = [
+          { freq: 659.25, start: 0.0,   dur: 0.35 },
+          { freq: 880.00, start: 0.42,  dur: 0.35 },
+          { freq: 880.00, start: 0.84,  dur: 0.9  }
+        ];
+
+        notes.forEach(function (n) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = n.freq;
+
+          // smooth attack / release so each note "rings" instead of clicking
+          gain.gain.setValueAtTime(0, now + n.start);
+          gain.gain.linearRampToValueAtTime(0.9, now + n.start + 0.03);
+          gain.gain.setValueAtTime(0.9, now + n.start + n.dur - 0.12);
+          gain.gain.linearRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
+        });
+
+        // Gentle harmonic shimmer on top of the held note for a "cathedral bell"
+        // quality — richer and more attention-grabbing than a flat beep.
+        const oscH = ctx.createOscillator();
+        const gainH = ctx.createGain();
+        oscH.type = 'sine';
+        oscH.frequency.value = 1760; // octave above A5
+        gainH.gain.setValueAtTime(0, now + 0.84);
+        gainH.gain.linearRampToValueAtTime(0.18, now + 0.9);
+        gainH.gain.setValueAtTime(0.18, now + 1.4);
+        gainH.gain.linearRampToValueAtTime(0.0001, now + 1.74);
+        oscH.connect(gainH);
+        gainH.connect(master);
+        oscH.start(now + 0.84);
+        oscH.stop(now + 1.76);
+
+        // schedule the next chime ~4.5 s later: persistent but not annoying
+        timer = setTimeout(playChime, 4500);
+      }
+
+      // Browsers block audio until a user gesture. There is intentionally NO
+      // pause/play control offered. Sound once started will keep repeating.
+      function enable() {
+        if (started) return;
+        started = true;
+        playChime();
+      }
+      window.addEventListener('pointerdown', enable);
+      window.addEventListener('keydown', enable);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && started) playChime();
+      });
+    })();
+  </script>
+</body>
+</html>

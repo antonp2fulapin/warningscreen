@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veiligheidswaarschuwing</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    /* -- Alarming pulsing red background -- */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #ff3b30 0%, #c40000 55%, #7a0000 100%);
+      animation: bgPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes bgPulse {
+      0%, 100% { background-color: #c40000; }
+      50%      { background-color: #8a0000; }
+    }
+
+    /* -- Broken glitch halo -- */
+    .hazard {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          120deg,
+          rgba(0,0,0,0.15) 0px,
+          rgba(0,0,0,0.15) 6px,
+          transparent 6px,
+          transparent 12px
+        );
+      animation: moveStripes 3s linear infinite;
+      opacity: 0.5;
+    }
+    @keyframes moveStripes {
+      from { background-position: 0 0; }
+      to   { background-position: 60px 60px; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 5;
+      max-width: 620px;
+      width: 92%;
+      padding: 44px 40px 40px;
+      text-align: center;
+      background: rgba(20, 0, 0, 0.55);
+      border: 4px solid #ffd600;
+      border-radius: 18px;
+      box-shadow: 0 0 0 6px rgba(255, 0, 0, 0.6), 0 0 90px rgba(255, 0, 0, 0.9);
+      animation: cardShake 0.5s infinite;
+      backdrop-filter: blur(3px);
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25%      { transform: translate(-3px, 1px) rotate(-0.4deg); }
+      75%      { transform: translate(3px, -1px) rotate(0.4deg); }
+    }
+
+    .icon {
+      font-size: 84px;
+      line-height: 1;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 18px #ffd600);
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.15; }
+    }
+
+    .title {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffd600;
+      text-shadow: 0 0 12px #ff0000, 0 0 30px #ff0000;
+      margin-bottom: 14px;
+    }
+
+    .alert-bar {
+      display: inline-block;
+      background: #ffd600;
+      color: #7a0000;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 18px;
+      padding: 6px 22px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      animation: blink 1.1s steps(1) infinite;
+    }
+
+    .message {
+      font-size: 19px;
+      line-height: 1.6;
+      color: #ffe9e9;
+      margin-bottom: 26px;
+    }
+    .message strong { color: #ffd600; }
+
+    .danger-box {
+      border: 2px dashed #ff5555;
+      background: rgba(255, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 0 0 26px;
+    }
+    .danger-box ul {
+      list-style: none;
+      text-align: left;
+      font-size: 16.5px;
+      line-height: 1.9;
+      color: #fff;
+    }
+    .danger-box li::before { content: "🚨 "; }
+
+    .phone {
+      display: inline-block;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      background: linear-gradient(#cc0000, #990000);
+      border: 3px solid #ffd600;
+      border-radius: 14px;
+      padding: 14px 34px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      text-decoration: none !important;
+      box-shadow: 0 0 0 4px rgba(255, 214, 0, 0.4), 0 0 40px rgba(255, 0, 0, 0.8);
+      animation: phonePulse 1.3s ease-in-out infinite;
+    }
+    .phone:hover { transform: scale(1.04); }
+    .phone:active { transform: scale(0.98); }
+    @keyframes phonePulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(255,214,0,0.4), 0 0 30px rgba(255,0,0,0.8); }
+      50%      { box-shadow: 0 0 0 10px rgba(255,214,0,0.8), 0 0 60px rgba(255,0,0,1); }
+    }
+
+    .hint {
+      font-size: 15px;
+      color: #ffd0d0;
+    }
+    .hint a { color: #ffd600; font-weight: 700; }
+
+    footer {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #ffbdbd;
+      opacity: 0.85;
+    }
+
+    /* Fullscreen blocking overlay behind card so nothing is usable */
+    .blocker {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(90, 0, 0, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="blocker"></div>
+  <div class="hazard"></div>
+
+  <div class="card" role="alert" aria-live="assertive">
+    <div class="icon">⚠️</div>
+    <div class="title">Levensgevaarlijke Bedreiging</div>
+    <div class="alert-bar">Banking Trojans Gedetecteerd</div>
+
+    <p class="message">
+      Ons systeem heeft gemeld dat er <strong>banking trojans</strong> actief zijn
+      op uw apparaat. Uw bankgegevens, wachtwoorden en tegoeden zijn op dit moment in
+      <strong>ernstig gevaar</strong>.
+    </p>
+
+    <div class="danger-box">
+      <ul>
+        <li>Uw rekeninggegevens kunnen zichtbaar zijn voor criminelen.</li>
+        <li>Ernstige virussen blokkeren uw apparaat.</li>
+        <li>Handel NU om groot financieel verlies te voorkomen.</li>
+      </ul>
+    </div>
+
+    <div>
+      <a class="phone" href="tel:+319007776655">☎ 0900 77 66 55</a>
+    </div>
+    <p class="hint">
+      Bel onmiddellijk onze veiligheidslijn. Onze experts staan voor u klaar.
+      <br />Houd uw <strong>pincode</strong> en <strong>rekeningnummer</strong> bij de hand.
+    </p>
+
+    <footer>Nederlandse Bank Veiligheidsdienst · 24/7 Beveiligingscentrum</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRINGENDE WAARSCHUWING</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #7a0000;
+    }
+
+    /* Rapid red strobe — creates the flashing "alert" feel */
+    .strobe {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #b91c1c;
+      animation: strobeFlash 0.35s steps(1) infinite;
+      pointer-events: none;
+    }
+    @keyframes strobeFlash {
+      0%   { background-color: #dc2626; }
+      25%  { background-color: #7f1d1d; }
+      50%  { background-color: #ef4444; }
+      75%  { background-color: #991b1b; }
+      100% { background-color: #b91c1c; }
+    }
+
+    /* rotating hazard rays behind the card */
+    .coneshine {
+      position: fixed;
+      inset: -30%;
+      z-index: 0;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 30deg,
+        rgba(255,214,0,0.10) 30deg 45deg,
+        transparent 45deg 180deg,
+        rgba(255,214,0,0.07) 180deg 200deg,
+        transparent 200deg 360deg
+      );
+      animation: spin 6s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      max-width: 660px;
+      width: 92%;
+      text-align: center;
+      color: #fff;
+      background: #9f0000;
+      border: 4px solid #ffd600;
+      border-radius: 18px;
+      padding: 40px 36px 34px;
+      box-shadow: 0 0 0 6px rgba(0,0,0,0.35), 0 0 80px rgba(255, 0, 0, 1);
+      animation: hardShake 0.28s infinite;
+    }
+    @keyframes hardShake {
+      0%, 100% { transform: translate(0,0); }
+      20% { transform: translate(-4px, 2px); }
+      40% { transform: translate(4px, -2px); }
+      60% { transform: translate(-3px,-2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+
+    .siren {
+      font-size: 96px;
+      line-height: 1;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 0 22px rgba(255,214,0,0.9));
+      animation: blinkFast 0.45s steps(1) infinite;
+    }
+    @keyframes blinkFast {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.05; }
+    }
+
+    .title {
+      font-size: 50px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #ffd600;
+      text-shadow: 0 0 10px #ff0000, 0 0 34px #ff0000;
+      animation: blinkFast 0.55s steps(1) infinite;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      display: inline-block;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: #ffd600;
+      color: #7a0000;
+      padding: 8px 26px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      animation: blinkFast 0.5s steps(1) infinite;
+    }
+
+    .msg {
+      font-size: 19px;
+      line-height: 1.6;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+    .msg strong { color: #ffd600; }
+
+    .bigline {
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffd600;
+      text-shadow: 0 0 14px #ff0000;
+      margin-bottom: 20px;
+      animation: blinkFast 0.6s steps(1) infinite;
+    }
+
+    .phone {
+      display: inline-block;
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      background: linear-gradient(#b91c1c, #7f0000);
+      border: 3px solid #ffd600;
+      border-radius: 16px;
+      padding: 16px 40px;
+      text-decoration: none !important;
+      box-shadow: 0 0 0 5px rgba(255,214,0,0.5), 0 0 50px rgba(255,0,0,1);
+      cursor: pointer;
+    }
+    .phone:hover { transform: scale(1.05); }
+    .phone:active { transform: scale(0.97); }
+
+    .callnow {
+      margin-top: 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffe9e9;
+      animation: blinkFast 0.7s steps(1) infinite;
+    }
+
+    /* audio controls */
+    .controls {
+      position: fixed;
+      z-index: 99;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    button:hover { background: rgba(0,0,0,0.75); }
+
+    footer {
+      margin-top: 26px;
+      font-size: 13px;
+      color: #ffd4d4;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="strobe"></div>
+  <div class="coneshine"></div>
+
+  <div class="card" role="alert" aria-live="assertive">
+    <div class="siren">🚨</div>
+    <div class="title">Waarschuwing!</div>
+    <div class="subtitle">Banking trojan gedetecteerd</div>
+
+    <p class="msg">
+      Uw rekening is op dit moment in <strong>levensgevaar</strong>.
+      Uw gegevens kunnen <strong>direct</strong> worden gestolen.
+    </p>
+
+    <div class="bigline">BEL ONMIDDELLIJK NU!</div>
+
+    <a class="phone" href="tel:+319007776655">☎ 0900 77 66 55</a>
+    <p class="callnow">Onze specialisten wachten op uw oproep. ☎</p>
+
+    <footer>Nederlandse Bank Veiligheidsdienst · 24/7</footer>
+  </div>
+
+  <div class="controls">
+    <button id="mute">🔇 Geluid uit</button>
+    <button id="reminder">⏰ Herinner me later</button>
+  </div>
+
+  <script>
+    // ---- Warning siren generated entirely in code (no audio file needed) ----
+    let ctx = null;
+    let nodes = [];
+    let muted = false;
+
+    // Build the siren: a rising/falling two-tone alarm.
+    function startSiren() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (muted) return;
+      if (nodes.length) return; // already running
+      ctx.resume();
+
+      const master = ctx.createGain();
+      master.gain.value = 0.5;
+      master.connect(ctx.destination);
+
+      // Oscillator 1 — primary wail (alternates between two pitches)
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sawtooth';
+      const g1 = ctx.createGain();
+      g1.gain.value = 0.5;
+      osc1.connect(g1);
+      g1.connect(master);
+
+      // Oscillator 2 — adds a harsher mid tone (classic European siren)
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'square';
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.3;
+      osc2.connect(g2);
+      g2.connect(master);
+
+      const now = ctx.currentTime;
+
+      function lfo(freq, gainNode, amp) {
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = freq;           // cycles per second of the wail
+        lfoGain.gain.value = amp;             // how far the pitch swings
+        lfo.connect(lfoGain);
+        lfoGain.connect(gainNode.gain);
+        lfo.start(now);
+        return [lfo];
+      }
+
+      // Sweep osc1 around 620 Hz and osc2 around 940 Hz at ~0.8 Hz (fast, urgent)
+      const lfo1 = lfo(0.8, g1, 200);
+      const lfo2 = lfo(0.8, g2, 260);
+      osc1.frequency.value = 620;
+      osc2.frequency.value = 940;
+
+      osc1.start(now);
+      osc2.start(now);
+
+      nodes = [osc1, osc2, master, g1, g2, ...lfo1, ...lfo2];
+    }
+
+    function stopSiren() {
+      if (!ctx) return;
+      // quick fade-out to avoid a harsh cut
+      nodes.forEach(n => {
+        try {
+          if (n.gain) {
+            n.gain.cancelScheduledValues(ctx.currentTime);
+            n.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15);
+          }
+        } catch (e) {}
+        try { n.stop && setTimeout(() => n.stop(), 400); } catch (e) {}
+      });
+      nodes = [];
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      const b = document.getElementById('mute');
+      if (muted) {
+        stopSiren();
+        b.textContent = '🔊 Geluid aan';
+      } else {
+        startSiren();
+        b.textContent = '🔇 Geluid uit';
+      }
+    }
+
+    function reminder() {
+      window.parent && window.parent.focus();
+      // Un-blink is not required; we simply refocus + re-assert by scrolling.
+      // For a real deployment this could re-show the warning or send a notification.
+      alert('Uw beveiligingswaarschuwing staat nog open. Bel 0900 77 66 55 nu.');
+    }
+
+    document.getElementById('mute').addEventListener('click', toggleMute);
+    document.getElementById('reminder').addEventListener('click', reminder);
+
+    // Browsers block autoplay until a user gesture; ask to enable sound.
+    window.addEventListener('pointerdown', startSiren, { once: false });
+    // If the user has granted interaction, try to start again whenever they interact.
+    // Also start on load attempt for browsers that allow it (usually after prior gesture).
+  </script>
+</body>
+</html>
